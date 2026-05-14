@@ -317,13 +317,24 @@ func PropagateTConfiguration(impl any, cfg *TConfiguration) {
 }
 
 func checkSizeForProtocol(size int32, cfg *TConfiguration) error {
+	return checkSizeForProtocolValue(int64(size), cfg)
+}
+
+func checkSizeForProtocolMinSerializedSize(size int64, minElemSize int32, cfg *TConfiguration) error {
+	if err := checkSizeForProtocolValue(size, cfg); err != nil {
+		return err
+	}
+	return checkSizeForProtocolValue(size*int64(minElemSize), cfg)
+}
+
+func checkSizeForProtocolValue(size int64, cfg *TConfiguration) error {
 	if size < 0 {
 		return NewTProtocolExceptionWithType(
 			NEGATIVE_SIZE,
 			fmt.Errorf("negative size: %d", size),
 		)
 	}
-	if size > cfg.GetMaxMessageSize() {
+	if size > int64(cfg.GetMaxMessageSize()) {
 		return NewTProtocolExceptionWithType(
 			SIZE_LIMIT,
 			fmt.Errorf("size exceeded max allowed: %d", size),
