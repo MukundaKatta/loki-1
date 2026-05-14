@@ -317,19 +317,30 @@ func PropagateTConfiguration(impl any, cfg *TConfiguration) {
 }
 
 func checkSizeForProtocol(size int32, cfg *TConfiguration) error {
+	return checkSizeForProtocol64(int64(size), cfg)
+}
+
+func checkSizeForProtocol64(size int64, cfg *TConfiguration) error {
 	if size < 0 {
 		return NewTProtocolExceptionWithType(
 			NEGATIVE_SIZE,
 			fmt.Errorf("negative size: %d", size),
 		)
 	}
-	if size > cfg.GetMaxMessageSize() {
+	if size > int64(cfg.GetMaxMessageSize()) {
 		return NewTProtocolExceptionWithType(
 			SIZE_LIMIT,
 			fmt.Errorf("size exceeded max allowed: %d", size),
 		)
 	}
 	return nil
+}
+
+func checkMultiplySizeForProtocol(size int64, multiplier int32, cfg *TConfiguration) error {
+	if err := checkSizeForProtocol64(size, cfg); err != nil {
+		return err
+	}
+	return checkSizeForProtocol64(size*int64(multiplier), cfg)
 }
 
 type tTransportFactoryConf struct {
